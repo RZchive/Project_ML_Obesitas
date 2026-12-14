@@ -644,25 +644,32 @@ para("Aplikasi dijalankan secara lokal dengan perintah berikut di folder proyek:
 for cmd in ["pip install -r requirements.txt", "streamlit run app.py"]:
     p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(1); p.paragraph_format.space_after = Pt(2)
     r = p.add_run(cmd); r.font.name = "Consolas"; r.font.size = Pt(10.5)
-para("Setelah itu aplikasi terbuka di peramban pada alamat `http://localhost:8501`. Kode sumber proyek juga "
-     "disimpan di GitHub (https://github.com/RZchive/Project_ML_Obesitas) sehingga dapat di-*deploy* ke Streamlit "
-     "Community Cloud jika diperlukan.")
-h2("5.5 Tampilan Aplikasi")
+para("Setelah itu aplikasi terbuka di peramban pada alamat `http://localhost:8501`.")
+h2("5.5 Deployment Online")
+para("Agar dapat diakses tanpa instalasi, aplikasi di-*deploy* ke **Streamlit Community Cloud**. Kode sumber disimpan "
+     "di GitHub, lalu Streamlit Community Cloud membaca repositori tersebut, memasang library dari `requirements.txt`, "
+     "dan menjalankan `app.py`. Setiap ada perubahan yang di-*push* ke GitHub, aplikasi otomatis diperbarui. Versi "
+     "scikit-learn dikunci (1.10.0) agar model yang disimpan dimuat dengan versi yang sama seperti saat pelatihan.")
+table("Tautan proyek", ["Keterangan", "Tautan"], [
+    ["Aplikasi (online)", "https://projectmlobesitas.streamlit.app/"],
+    ["Kode sumber (GitHub)", "https://github.com/RZchive/Project_ML_Obesitas"],
+], [4.5, 11])
+h2("5.6 Tampilan Aplikasi")
 figure(FIG / "app_01_form.png", "Halaman Prediksi: form kuesioner", 15.5)
 para("Form dibagi menjadi tiga kolom: data diri, pola makan, dan aktivitas. Pertanyaan berskala memakai *slider* "
      "dengan label yang mudah dipahami, dan pertanyaan kategori memakai pilihan atau *dropdown*. Rentang usia "
      "dibatasi 14–61 tahun sesuai rentang data latih.")
 figure(FIG / "app_02_hasil.png", "Hasil prediksi dan probabilitas tiap kelas", 15.5)
 para("Pada uji coba dengan isian bawaan (perempuan, 21 tahun, ada riwayat keluarga, sering makan tinggi kalori, "
-     "kadang ngemil, olahraga 1–2 hari per minggu), model memprediksi **Obesitas Tipe I** dengan probabilitas 58%, "
-     "disusul Overweight Level II. Grafik probabilitas membantu pengguna melihat bahwa prediksi tidak mutlak. "
+     "kadang ngemil, olahraga 1–2 hari per minggu), model memprediksi **Obesitas Tipe I** dengan probabilitas 56%, "
+     "disusul Overweight Level II (17%) dan Overweight Level I (16%). Grafik probabilitas membantu pengguna melihat bahwa prediksi tidak mutlak. "
      "BMI dari tinggi dan berat yang diisi ditampilkan terpisah sebagai pembanding, dan peringatan di bagian bawah "
      "menegaskan bahwa hasil ini bukan diagnosis medis.")
 figure(FIG / "app_03_performa.png", "Halaman Performa Model", 15.5)
 para("Halaman Performa Model menampilkan metrik utama model final, tabel perbandingan semua model, hyperparameter "
      "terpilih, dan grafik evaluasi, sehingga pengguna dapat menilai seberapa jauh hasil prediksi dapat dipercaya.")
 figure(FIG / "app_04_tentang.png", "Halaman Tentang", 15.5)
-h2("5.6 Pengujian Aplikasi")
+h2("5.7 Pengujian Aplikasi")
 table("Hasil pengujian fungsional aplikasi", ["No", "Skenario uji", "Hasil yang diharapkan", "Hasil"], [
     ["1", "Membuka aplikasi", "Form kuesioner tampil dengan nilai bawaan", "Sesuai"],
     ["2", "Menekan tombol Prediksi", "Kelas prediksi dan grafik probabilitas 7 kelas tampil", "Sesuai"],
@@ -670,6 +677,7 @@ table("Hasil pengujian fungsional aplikasi", ["No", "Skenario uji", "Hasil yang 
     ["4", "Membuka halaman Performa Model", "Metrik, tabel, dan grafik tampil", "Sesuai"],
     ["5", "Membuka halaman Tentang", "Informasi dataset, metode, dan keterbatasan tampil", "Sesuai"],
     ["6", "Konsistensi model", "Model yang dimuat ulang memberi prediksi identik dengan notebook", "Sesuai (diuji di notebook)"],
+    ["7", "Akses versi online", "Aplikasi di projectmlobesitas.streamlit.app terbuka dan memberi prediksi yang sama dengan versi lokal", "Sesuai"],
 ], [1, 4.5, 6.5, 3.5])
 
 # ======================================================================= BAB VI
@@ -689,7 +697,8 @@ numbered([
     "Fitur paling berpengaruh adalah usia, jenis kelamin, riwayat keluarga, `diet_score`, dan konsumsi alkohol. "
     "Kelas ekstrem mudah dikenali, sedangkan Normal_Weight dan Overweight_Level_II paling sering tertukar.",
     "Model final berhasil diterapkan ke aplikasi Streamlit dengan tiga halaman (Prediksi, Performa Model, Tentang). "
-    "Aplikasi memproses input dengan fungsi yang sama dengan data latih dan lolos semua skenario uji fungsional.",
+    "Aplikasi memproses input dengan fungsi yang sama dengan data latih, lolos semua skenario uji fungsional, dan "
+    "sudah dapat diakses online di https://projectmlobesitas.streamlit.app/.",
 ])
 h2("6.2 Saran")
 numbered([
@@ -699,7 +708,8 @@ numbered([
     "kelas target memiliki urutan.",
     "Menggabungkan kelas yang paling sering tertukar (misalnya Overweight I dan II) jika aplikasi hanya perlu "
     "memberi tingkat risiko secara umum.",
-    "Men-*deploy* aplikasi ke Streamlit Community Cloud agar dapat diakses tanpa instalasi.",
+    "Menambahkan penjelasan per prediksi (misalnya SHAP) di aplikasi agar pengguna tahu kebiasaan mana yang paling "
+    "mendorong hasil prediksinya.",
 ])
 
 # ======================================================================= PUSTAKA

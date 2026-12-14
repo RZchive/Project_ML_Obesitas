@@ -1,5 +1,7 @@
 # Prediksi Tingkat Obesitas — Project UAS Machine Learning
 
+**Aplikasi online:** https://projectmlobesitas.streamlit.app/
+
 Klasifikasi 7 tingkat obesitas dari kebiasaan makan dan aktivitas fisik (dataset
 [UCI Estimation of Obesity Levels](https://doi.org/10.24432/C5H31Z)) menggunakan Random Forest
 yang di-tuning dengan GridSearchCV + 5-fold cross-validation, lalu di-deploy dengan Streamlit.
