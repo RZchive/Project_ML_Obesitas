@@ -609,6 +609,60 @@ para("Skenario B mencapai ≈99% hanya karena label dibuat dari BMI (*target lea
      "model ikut memanfaatkan pola gender yang timpang. Karena itu skenario A dengan gender tetap dipakai, dengan "
      "catatan keterbatasan tersebut.")
 
+h2("4.7 Uji Sensitivitas: Apa yang Sebenarnya Dipelajari Model?")
+SN = M["sensitivity"]
+CLASS_ORDER = ["Insufficient_Weight", "Normal_Weight", "Overweight_Level_I", "Overweight_Level_II",
+               "Obesity_Type_I", "Obesity_Type_II", "Obesity_Type_III"]
+LABEL_ID = dict(zip(CLASS_ORDER, ["BB Kurang", "Normal", "Overweight I", "Overweight II", "Obesitas I", "Obesitas II", "Obesitas III"]))
+SAYUR = SN["ganti_ob3"]["makan sayur 'Kadang'"][0]
+SHORT = ["BB Kurang", "Normal", "Overweight I", "Overweight II", "Obesitas I", "Obesitas II", "Obesitas III"]
+para("Akurasi ≈76% diukur pada data uji yang berasal dari dataset yang sama dengan data latih. Saat aplikasi "
+     "dicoba dengan berbagai isian, prediksi ternyata sering jatuh ke kelas Normal atau BB Kurang, dan jawaban "
+     "\"sering ngemil\" justru menghasilkan Normal, sedangkan \"kadang-kadang ngemil\" menghasilkan Obesitas I. "
+     "Untuk mencari penyebabnya, dilakukan empat uji tambahan pada notebook UAS (bagian 5.4).")
+h3("4.7.1 Asal data per kelas")
+para("Baris yang semua jawaban kuesioner dan usianya berupa bilangan bulat kemungkinan besar berasal dari responden "
+     "asli, sedangkan baris berdesimal adalah hasil SMOTE (lihat subbab 2.4).")
+table("Asal data dan keragaman jawaban per kelas", ["Kelas", "Bulat (asli)", "Sintetis", "Kombinasi jawaban unik"],
+      [[SHORT[i], str(SN["asal"][c]["bulat (asli)"]), str(SN["asal"][c]["sintetis"]), str(SN["asal"][c]["kombinasi jawaban unik"])]
+       for i, c in enumerate(CLASS_ORDER)], [4.5, 3.5, 3.5, 4.5])
+para("Kelas Normal seluruhnya berisi responden asli dengan 271 kombinasi jawaban berbeda. Sebaliknya, kelas "
+     "**Obesitas III (324 baris) dikembangkan dari hanya 3 responden asli** dan hanya memiliki 17 kombinasi jawaban. "
+     "Seluruh baris Obesitas III adalah perempuan berusia 18–26 tahun yang selalu makan sayur, makan tiga kali sehari, "
+     "kadang ngemil, dan memakai transportasi umum.")
+h3("4.7.2 Pola jawaban yang terbalik dengan logika kesehatan")
+table("Jawaban \"ngemil di antara waktu makan\" (caec) per kelas", ["Kelas", "Tidak", "Kadang", "Sering", "Selalu"],
+      [[SHORT[i]] + [str(SN["caec"][c][k]) for k in ["no", "Sometimes", "Frequently", "Always"]]
+       for i, c in enumerate(CLASS_ORDER)], [4.5, 2.6, 2.6, 2.6, 2.6])
+fr = sum(SN["caec"][c]["Frequently"] for c in CLASS_ORDER); fr_low = SN["caec"]["Insufficient_Weight"]["Frequently"] + SN["caec"]["Normal_Weight"]["Frequently"]
+ob = CLASS_ORDER[4:]; ob_tot = sum(sum(SN["caec"][c].values()) for c in ob); ob_some = sum(SN["caec"][c]["Sometimes"] for c in ob)
+para(f"Dari {fr} responden yang menjawab \"Sering\" ngemil, {fr_low} ({fr_low/fr:.0%}) berada di kelas BB Kurang atau "
+     f"Normal. Sebaliknya, {ob_some} dari {ob_tot} responden kelas obesitas ({ob_some/ob_tot:.0%}) menjawab \"Kadang\". "
+     "Model meniru pola ini apa adanya. Pada isian bawaan aplikasi, mengganti jawaban ngemil saja sudah mengubah hasil:")
+gc = SN["ganti_caec"]
+table("Prediksi isian bawaan aplikasi bila hanya jawaban ngemil diganti", ["Jawaban ngemil", "Prediksi", "Probabilitas"],
+      [[lab, LABEL_ID[gc[k][0]], f"{gc[k][1]:.0%}"] for k, lab in
+       [("no", "Tidak"), ("Sometimes", "Kadang (bawaan)"), ("Frequently", "Sering"), ("Always", "Selalu")]], [5, 6.5, 4])
+para("Pola serupa terjadi pada fitur lain. Dari profil persis Obesitas III (prediksi Obesitas III, "
+     f"{SN['ganti_ob3']['profil persis Obesitas III'][1]:.0%}), mengganti transportasi menjadi mobil menggeser prediksi "
+     f"ke {LABEL_ID[SN['ganti_ob3']['naik mobil'][0]]}, dan mengganti frekuensi makan sayur menjadi \"kadang\" menggeser "
+     f"prediksi ke {LABEL_ID[SAYUR]}.")
+h3("4.7.3 Sebaran prediksi untuk isian acak")
+figure(FIG / "07_uji_sensitivitas.png", "Pola jawaban ngemil per kelas (kiri) dan sebaran prediksi 20.000 isian acak dibandingkan proporsi data latih (kanan)", 16)
+sa = SN["sebaran_acak"]
+para(f"Untuk 20.000 isian acak, model memprediksi **Normal sebanyak {sa['Normal_Weight']['prediksi isian acak']:.0%}**, "
+     f"padahal proporsinya di data latih hanya {sa['Normal_Weight']['proporsi di data latih']:.0%}. Obesitas III hampir "
+     f"tidak pernah muncul ({sa['Obesity_Type_III']['prediksi isian acak']:.1%}), karena kelas obesitas hanya dikenali bila "
+     "jawaban sangat mirip profil sintetisnya. Isian yang beragam lebih mirip responden asli, yang kebanyakan "
+     "berada di kelas Normal.")
+h3("4.7.4 Makna temuan")
+para("Akurasi ≈76% hanya berlaku untuk data yang mirip dataset ini, bukan untuk masyarakat umum. Data uji ikut "
+     "berisi salinan sintetis dari responden yang sama, sehingga skornya tampak baik walaupun model gagal pada "
+     "isian yang berbeda dari pola tersebut. Model mempelajari **pola dataset, bukan hubungan sebab-akibat** "
+     "antara kebiasaan dan berat badan. *Hyperparameter tuning* tidak dapat memperbaiki hal ini karena sumber "
+     "masalahnya ada pada data. Temuan ini dicantumkan sebagai keterbatasan di aplikasi (penjelasan di bawah hasil "
+     "prediksi dan di halaman Tentang).")
+
 # ======================================================================= BAB V
 bab(5, "DEPLOYMENT DENGAN STREAMLIT")
 h2("5.1 Gambaran Aplikasi")
@@ -696,6 +750,10 @@ numbered([
     "ketidakpastian cross-validation, dan kesalahan yang melompat jauh berkurang.",
     "Fitur paling berpengaruh adalah usia, jenis kelamin, riwayat keluarga, `diet_score`, dan konsumsi alkohol. "
     "Kelas ekstrem mudah dikenali, sedangkan Normal_Weight dan Overweight_Level_II paling sering tertukar.",
+    "Uji sensitivitas menunjukkan bahwa model mempelajari pola dataset, bukan hubungan sebab-akibat. Kelas obesitas "
+    "hampir seluruhnya data sintetis dari sedikit responden asli (Obesitas III hanya dari 3 orang), sehingga untuk "
+    "isian acak model paling sering memprediksi Normal, dan beberapa pola terbalik dengan logika kesehatan "
+    "(responden yang sering ngemil justru banyak di kelas Normal).",
     "Model final berhasil diterapkan ke aplikasi Streamlit dengan tiga halaman (Prediksi, Performa Model, Tentang). "
     "Aplikasi memproses input dengan fungsi yang sama dengan data latih, lolos semua skenario uji fungsional, dan "
     "sudah dapat diakses online di https://projectmlobesitas.streamlit.app/.",
@@ -703,7 +761,8 @@ numbered([
 h2("6.2 Saran")
 numbered([
     "Menguji model pada data asli (bukan sintetis), terutama data responden Indonesia, agar hasilnya lebih "
-    "mencerminkan kondisi nyata.",
+    "mencerminkan kondisi nyata. Untuk pelatihan, sebaiknya dipakai hanya responden asli, atau data sintetis "
+    "dipisahkan dari data uji agar skor evaluasi tidak terlalu optimis.",
     "Mencoba algoritma *boosting* (misalnya XGBoost atau LightGBM) atau pendekatan klasifikasi ordinal, karena "
     "kelas target memiliki urutan.",
     "Menggabungkan kelas yang paling sering tertukar (misalnya Overweight I dan II) jika aplikasi hanya perlu "

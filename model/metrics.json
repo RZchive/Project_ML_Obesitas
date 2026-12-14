@@ -202,5 +202,154 @@
     "scc": 0.0118,
     "mtrans_other": 0.0047,
     "smoke": 0.0018
+  },
+  "sensitivity": {
+    "asal": {
+      "Insufficient_Weight": {
+        "bulat (asli)": 35,
+        "sintetis": 232,
+        "kombinasi jawaban unik": 168
+      },
+      "Normal_Weight": {
+        "bulat (asli)": 282,
+        "sintetis": 0,
+        "kombinasi jawaban unik": 271
+      },
+      "Overweight_Level_I": {
+        "bulat (asli)": 55,
+        "sintetis": 221,
+        "kombinasi jawaban unik": 200
+      },
+      "Overweight_Level_II": {
+        "bulat (asli)": 58,
+        "sintetis": 232,
+        "kombinasi jawaban unik": 203
+      },
+      "Obesity_Type_I": {
+        "bulat (asli)": 47,
+        "sintetis": 304,
+        "kombinasi jawaban unik": 202
+      },
+      "Obesity_Type_II": {
+        "bulat (asli)": 11,
+        "sintetis": 286,
+        "kombinasi jawaban unik": 91
+      },
+      "Obesity_Type_III": {
+        "bulat (asli)": 3,
+        "sintetis": 321,
+        "kombinasi jawaban unik": 17
+      }
+    },
+    "caec": {
+      "Insufficient_Weight": {
+        "no": 3,
+        "Sometimes": 145,
+        "Frequently": 117,
+        "Always": 2
+      },
+      "Normal_Weight": {
+        "no": 10,
+        "Sometimes": 156,
+        "Frequently": 81,
+        "Always": 35
+      },
+      "Overweight_Level_I": {
+        "no": 21,
+        "Sometimes": 236,
+        "Frequently": 14,
+        "Always": 5
+      },
+      "Overweight_Level_II": {
+        "no": 1,
+        "Sometimes": 270,
+        "Frequently": 16,
+        "Always": 3
+      },
+      "Obesity_Type_I": {
+        "no": 1,
+        "Sometimes": 338,
+        "Frequently": 6,
+        "Always": 6
+      },
+      "Obesity_Type_II": {
+        "no": 1,
+        "Sometimes": 293,
+        "Frequently": 1,
+        "Always": 2
+      },
+      "Obesity_Type_III": {
+        "no": 0,
+        "Sometimes": 323,
+        "Frequently": 1,
+        "Always": 0
+      }
+    },
+    "sebaran_acak": {
+      "Insufficient_Weight": {
+        "prediksi isian acak": 0.0422,
+        "proporsi di data latih": 0.1279
+      },
+      "Normal_Weight": {
+        "prediksi isian acak": 0.4988,
+        "proporsi di data latih": 0.1351
+      },
+      "Overweight_Level_I": {
+        "prediksi isian acak": 0.1985,
+        "proporsi di data latih": 0.1322
+      },
+      "Overweight_Level_II": {
+        "prediksi isian acak": 0.1383,
+        "proporsi di data latih": 0.139
+      },
+      "Obesity_Type_I": {
+        "prediksi isian acak": 0.0852,
+        "proporsi di data latih": 0.1682
+      },
+      "Obesity_Type_II": {
+        "prediksi isian acak": 0.0357,
+        "proporsi di data latih": 0.1423
+      },
+      "Obesity_Type_III": {
+        "prediksi isian acak": 0.0013,
+        "proporsi di data latih": 0.1552
+      }
+    },
+    "ganti_caec": {
+      "no": [
+        "Obesity_Type_I",
+        0.391
+      ],
+      "Sometimes": [
+        "Obesity_Type_I",
+        0.559
+      ],
+      "Frequently": [
+        "Normal_Weight",
+        0.491
+      ],
+      "Always": [
+        "Normal_Weight",
+        0.474
+      ]
+    },
+    "ganti_ob3": {
+      "profil persis Obesitas III": [
+        "Obesity_Type_III",
+        0.913
+      ],
+      "laki-laki": [
+        "Obesity_Type_II",
+        0.319
+      ],
+      "makan sayur 'Kadang'": [
+        "Overweight_Level_I",
+        0.451
+      ],
+      "naik mobil": [
+        "Normal_Weight",
+        0.322
+      ]
+    }
   }
 }

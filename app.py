@@ -119,6 +119,16 @@ if page == "Prediksi":
         st.warning("Hasil ini adalah estimasi model pembelajaran mesin untuk keperluan tugas kuliah, "
                    "bukan diagnosis medis. Akurasi model pada data uji sekitar "
                    f"{M['results'][-1]['Test Acc']:.0%}.")
+        with st.expander("Kenapa hasilnya kadang terasa tidak masuk akal?"):
+            st.markdown(
+                "Model hanya meniru pola di dataset, dan dataset ini punya pola yang terbalik dengan logika "
+                "kesehatan. Contohnya, hampir semua responden kelas obesitas menjawab ngemil **\"Kadang\"**, "
+                "sedangkan yang menjawab **\"Sering\"** kebanyakan berada di kelas BB Kurang dan Normal. "
+                "Akibatnya, mengganti jawaban ngemil dari \"Kadang\" ke \"Sering\" justru menggeser hasil ke Normal.\n\n"
+                "Penyebabnya, kelas obesitas hampir seluruhnya data sintetis (SMOTE) yang dikembangkan dari sedikit "
+                "responden asli (Obesitas III hanya dari 3 orang), sedangkan kelas Normal berisi responden asli dengan "
+                "jawaban yang beragam. Jadi hasil prediksi menunjukkan **kemiripan dengan pola dataset**, bukan "
+                "hubungan sebab-akibat. Detailnya ada di halaman Performa Model.")
 
 # ===================================================================== PERFORMA
 elif page == "Performa Model":
@@ -139,7 +149,9 @@ elif page == "Performa Model":
                    ("03_grid_heatmap.png", "Hasil GridSearch: F1 validasi dan gap overfitting"),
                    ("04_confusion_matrix.png", "Confusion matrix sebelum vs sesudah tuning"),
                    ("05_f1_per_kelas.png", "F1 per kelas"),
-                   ("06_feature_importance.png", "Feature importance")]:
+                   ("06_feature_importance.png", "Feature importance"),
+                   ("07_uji_sensitivitas.png", "Uji sensitivitas: pola jawaban ngemil di dataset dan "
+                    "sebaran prediksi untuk isian acak")]:
         st.image(str(ROOT / "figures" / f), caption=cap)
 
 # ===================================================================== TENTANG
@@ -159,5 +171,9 @@ else:
   terkecil di antara kombinasi yang skor CV-nya masih dalam 1 simpangan baku dari skor terbaik.
 
 **Keterbatasan:** data sebagian besar sintetis dan berasal dari responden Meksiko, Peru, dan
-Kolombia, sehingga hasil prediksi tidak dapat dianggap sebagai diagnosis medis.
+Kolombia, sehingga hasil prediksi tidak dapat dianggap sebagai diagnosis medis. Kelas obesitas
+hampir seluruhnya hasil SMOTE dari sedikit responden asli (Obesitas III hanya dari 3 orang), sehingga
+model mengenali obesitas hanya bila jawaban mirip profil sintetis tersebut. Beberapa pola bahkan
+terbalik dengan logika kesehatan, misalnya responden yang sering ngemil justru banyak di kelas
+Normal. Untuk isian acak, model paling sering memprediksi Normal.
 """)

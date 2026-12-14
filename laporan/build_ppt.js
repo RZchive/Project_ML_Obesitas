@@ -301,6 +301,29 @@ sec("Hasil");
   text(s, "Obesitas II: 295 laki-laki vs 2 perempuan. Kemungkinan artefak SMOTE.", { x: 6.6, y: 3.7, w: 2.7, h: 1.0, fontSize: 13 });
 }
 
+// ============================================================== 13b. UJI SENSITIVITAS
+{
+  const SN = M.sensitivity;
+  const cls = ["Insufficient_Weight", "Normal_Weight", "Overweight_Level_I", "Overweight_Level_II", "Obesity_Type_I", "Obesity_Type_II", "Obesity_Type_III"];
+  const lab = ["BB Kurang", "Normal", "OW I", "OW II", "Obesitas I", "Obesitas II", "Obesitas III"];
+  const s = slide("CONTENT", "Uji sensitivitas: model meniru pola dataset",
+    "Saat aplikasi dicoba, hasilnya sering Normal, dan jawaban sering ngemil malah menghasilkan Normal. Saya uji lebih lanjut. Untuk 20 ribu isian acak, model memprediksi Normal sekitar 50 persen dan hampir tidak pernah Obesitas tiga. Penyebabnya di data: kelas obesitas hampir seluruhnya sintetis. Obesitas tiga yang 324 baris itu berasal dari hanya 3 responden asli. Lalu pola ngemil di data terbalik: hampir semua responden obesitas menjawab kadang-kadang, sedangkan yang sering ngemil kebanyakan di kelas normal dan BB kurang. Jadi model mempelajari pola dataset, bukan sebab-akibat, dan tuning tidak bisa memperbaikinya karena masalahnya di data.");
+  s.addChart(pres.charts.BAR, [
+    { name: "Proporsi di data latih", labels: lab, values: cls.map((c) => SN.sebaran_acak[c]["proporsi di data latih"]) },
+    { name: "Prediksi 20.000 isian acak", labels: lab, values: cls.map((c) => SN.sebaran_acak[c]["prediksi isian acak"]) },
+  ], Object.assign(axis(), { x: 0.5, y: 1.15, w: 5.2, h: 3.85, barDir: "bar", chartColors: [HEX.accent5, HEX.accent1], showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0%", dataLabelFontSize: 9,
+    catAxisOrientation: "maxMin", valAxisHidden: true, valAxisMaxVal: 0.6, showLegend: true, legendPos: "t", legendFontSize: 11, barGapWidthPct: 40 }));
+  const fr = cls.reduce((a, c) => a + SN.caec[c].Frequently, 0), frLow = SN.caec.Insufficient_Weight.Frequently + SN.caec.Normal_Weight.Frequently;
+  card(s, 6.0, 1.3, 3.5, 1.65, "FCE8E9");
+  text(s, "Pola ngemil terbalik", { x: 6.2, y: 1.42, w: 3.1, h: 0.35, fontSize: 15, bold: true, color: C.accent2 });
+  text(s, `${Math.round(frLow / fr * 100)}% responden yang "sering ngemil" ada di kelas BB Kurang/Normal. Isian bawaan: Kadang → ${SN.ganti_caec.Sometimes[0] === "Obesity_Type_I" ? "Obesitas I" : SN.ganti_caec.Sometimes[0]}, Sering → Normal.`,
+    { x: 6.2, y: 1.8, w: 3.1, h: 1.1, fontSize: 13 });
+  card(s, 6.0, 3.15, 3.5, 1.7, C.background2);
+  text(s, "Obesitas III dari 3 orang", { x: 6.2, y: 3.27, w: 3.1, h: 0.35, fontSize: 15, bold: true, color: C.text2 });
+  text(s, `${SN.asal.Obesity_Type_III.sintetis + SN.asal.Obesity_Type_III["bulat (asli)"]} baris hanya punya ${SN.asal.Obesity_Type_III["kombinasi jawaban unik"]} kombinasi jawaban. Kelas Normal: 100% responden asli.`,
+    { x: 6.2, y: 3.65, w: 3.1, h: 1.1, fontSize: 13 });
+}
+
 // ============================================================== 14. DEPLOYMENT
 sec("Deployment");
 {
@@ -335,7 +358,7 @@ sec("Deployment");
 sec("Penutup");
 {
   const s = slide("CONTENT", "Kesimpulan",
-    "Kesimpulannya ada empat. Satu, hanya dari kebiasaan hidup, Random Forest bisa memprediksi tujuh tingkat obesitas dengan akurasi sekitar 76 persen, jauh di atas tebakan acak 14 persen. Dua, mengejar skor CV tertinggi tidak mengurangi overfitting; dengan aturan one-standard-error, gap turun dari 0,207 ke 0,137. Tiga, usia, riwayat keluarga, dan pola makan paling berpengaruh. Empat, model sudah online di Streamlit. Keterbatasannya: data 77 persen sintetis dari Amerika Latin, jadi perlu diuji dengan data asli, misalnya data Indonesia.");
+    "Kesimpulannya ada empat. Satu, hanya dari kebiasaan hidup, Random Forest bisa memprediksi tujuh tingkat obesitas dengan akurasi sekitar 76 persen, jauh di atas tebakan acak 14 persen. Dua, mengejar skor CV tertinggi tidak mengurangi overfitting; dengan aturan one-standard-error, gap turun dari 0,207 ke 0,137. Tiga, usia, riwayat keluarga, dan pola makan paling berpengaruh. Empat, model sudah online di Streamlit. Keterbatasannya: data 77 persen sintetis dari Amerika Latin, dan uji sensitivitas menunjukkan model meniru pola dataset, jadi perlu diuji dengan data asli, misalnya data Indonesia.");
   const pts = [
     [`≈${pc(TUNED["Test Acc"], 0)} akurasi`, "dari kebiasaan hidup saja, tanpa berat/tinggi (tebakan acak ≈14%)"],
     [`Gap ${id(BASE.Gap)} → ${id(TUNED.Gap)}`, "overfitting turun lewat GridSearchCV + aturan 1-SE"],
@@ -349,7 +372,7 @@ sec("Penutup");
     text(s, h, { x: x + 0.85, y: y + 0.2, w: 3.4, h: 0.45, fontSize: 18, bold: true, color: C.text2, fontFace: "Cambria" });
     text(s, d, { x: x + 0.85, y: y + 0.68, w: 3.4, h: 0.6, fontSize: 13 });
   });
-  text(s, [{ text: "Keterbatasan: ", options: { bold: true, color: C.accent2 } }, { text: "77% data sintetis dari Meksiko, Peru, Kolombia. Perlu diuji pada data asli, misalnya responden Indonesia." }],
+  text(s, [{ text: "Keterbatasan: ", options: { bold: true, color: C.accent2 } }, { text: "77% data sintetis; model meniru pola dataset (isian acak → Normal ≈50%). Perlu diuji pada data asli, misalnya responden Indonesia." }],
     { x: 0.5, y: 4.4, w: 9, h: 0.6, fontSize: 13 });
 }
 
